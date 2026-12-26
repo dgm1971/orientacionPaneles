@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orientar el panel solar</title>
+<meta name="claude:search" content="Herramienta para orientar un panel solar con el celular: calcula el sol para unas coordenadas, marca el norte verdadero con la brújula del teléfono y mide la inclinación del panel apoyando el celular encima. Se parece a una brújula y un inclinómetro solar en una sola pantalla.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5ff,#08142e);--sky:light-dark(#1d5fc4,#102a5c);--card:light-dark(#ffffff,#0f2148);--ink:light-dark(#0c1a33,#eaf1ff);--soft:light-dark(#4b5b78,#a9b8d6);--sun:#ffc928;--ok:light-dark(#11803f,#4fd286);--warn:light-dark(#a35a00,#ffb547);--line:light-dark(#d6e2f5,#24396b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sky);color:#fff;padding:28px 16px 64px}
+header div,main{max-width:760px;margin:0 auto}
+h1{font:800 clamp(32px,7vw,46px)/1.05 "Red Hat Display",sans-serif;margin:0 0 8px}
+header p{margin:0;color:#dbe7ff;max-width:60ch}
+main{padding:0 16px 40px;margin-top:-44px;display:grid;gap:16px}
+section{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+h2{font:700 21px/1.2 "Red Hat Display",sans-serif;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+input{width:100%;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+button{font:500 16px "Red Hat Text",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--sun);border-color:var(--sun);color:#2a1d00}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.fact{background:var(--bg);border-radius:12px;padding:10px 12px}
+.fact b{display:block;font:700 24px/1.1 "Red Hat Display",sans-serif}
+.fact span{font-size:13px;color:var(--soft)}
+.big{font:800 clamp(56px,16vw,84px)/1 "Red Hat Display",sans-serif;text-align:center;margin:8px 0}
+.say{text-align:center;font-size:18px;font-weight:500;margin:4px 0 10px}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);margin:10px 0 4px}
+.bar i{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px}
+#tgt{background:var(--sun)}#cur{background:var(--ink)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+svg{display:block;margin:0 auto;width:min(280px,80vw);height:auto}
+#status{margin:10px 0 0;font-weight:500}
+ol{margin:8px 0 0;padding-inline-start:20px}
+@media(prefers-reduced-motion:no-preference){#dial{transition:transform .15s linear}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Orientar el panel solar</h1>
+<p>Cargá dónde está el panel, activá los sensores del celular y movelo hasta que la dirección y el ángulo queden en verde.</p>
+</div></header>
+<main>
+
+<section>
+<h2>Dónde va el panel</h2>
+<div class="row">
+<div><label for="lat">Latitud (sur, negativa)</label><input id="lat" inputmode="decimal" placeholder="-34.90"></div>
+<div><label for="lon">Longitud (oeste, negativa)</label><input id="lon" inputmode="decimal" placeholder="-56.16"></div>
+</div>
+<div class="chips"><button id="gps" class="main" type="button">Usar mi ubicación</button><button id="mvd" type="button">Usar Montevideo</button></div>
+<p class="note" id="gpsNote">Tocá Usar mi ubicación y aceptá el permiso del GPS. También podés escribir las coordenadas a mano.</p>
+<div class="facts">
+<div class="fact"><b id="noon">–</b><span>mediodía solar hoy</span></div>
+<div class="fact"><b id="june">–</b><span>altura del sol el 21 de junio al mediodía</span></div>
+<div class="fact"><b id="sunNow">–</b><span>sol ahora: dirección y altura</span></div>
+<div class="fact"><b id="shadow">–</b><span>hacia dónde va ahora la sombra de un palo</span></div>
+</div>
+</section>
+
+<section>
+<h2>Sensores del celular</h2>
+<button id="start" class="main" type="button">Activar sensores</button>
+<p id="status" class="note">Abrí esta página en Chrome o Safari y tocá el botón. En iPhone te pide permiso.</p>
+</section>
+
+<section>
+<h2>Dirección: el frente del panel al norte</h2>
+<svg viewBox="0 0 200 200" role="img" aria-label="Brújula: la flecha amarilla marca el norte verdadero">
+<circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+<polygon points="100,4 92,20 108,20" fill="currentColor"/>
+<g id="dial">
+<polygon points="100,22 88,100 112,100" fill="#ffc928"/>
+<polygon points="100,178 88,100 112,100" fill="currentColor" fill-opacity=".3"/>
+<text x="100" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">N</text>
+<circle id="sunDot" cx="100" cy="18" r="7" fill="#ffc928" stroke="#a36b00"/>
+</g>
+</svg>
+<p class="say" id="dirSay">Activá los sensores</p>
+<p class="note">Poné el celular horizontal, con la parte de arriba apuntando hacia donde mira el frente del panel. El triángulo de arriba es el celular, la flecha amarilla es el norte verdadero y el punto amarillo, el sol.</p>
+<div class="row" style="margin-top:12px">
+<div><label for="corr">Corrección de la brújula (°)</label><input id="corr" inputmode="decimal" value="0"></div>
+<div style="align-self:end"><button id="cal" type="button">Calibrar con la sombra</button></div>
+</div>
+<p class="note" id="calNote">Para calibrar: clavá un palo vertical al sol, apoyá el celular horizontal con la parte de arriba siguiendo la sombra, hacia la punta, y tocá Calibrar. La brújula queda corregida al norte verdadero.</p>
+</section>
+
+<section>
+<h2>Inclinación del panel</h2>
+<div class="chips" id="tchips"></div>
+<div class="big" id="tilt">–</div>
+<p class="say" id="tiltSay">Apoyá el celular sobre el vidrio del panel</p>
+<div class="bar"><i id="tgt"></i><i id="cur"></i></div>
+<div class="scale"><span>0°</span><span>30°</span><span>60°</span><span>90°</span></div>
+<p class="note">Da igual cómo apoyes el celular: mide cuánto se aparta el panel de la horizontal. Lo amarillo es el ángulo elegido y lo oscuro, el que mide ahora.</p>
+</section>
+
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), d2r=Math.PI/180, r2d=180/Math.PI;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const targets=[[55,'Invierno 55°'],[45,'Medio 45°'],[30,'Todo el año 30°']];
+let target=+store.get('tgt')||55, magH=null, tiltNow=null, gotEvent=false;
+
+for(const k of ['lat','lon','corr']){const v=store.get('op_'+k);if(v!==null)$(k).value=v}
+
+function num(id){const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:null}
+
+function sun(date,lat,lon){
+  const jd=date/864e5+2440587.5,T=(jd-2451545)/36525;
+  const L0=(280.46646+T*(36000.76983+.0003032*T))%360;
+  const M=357.52911+T*(35999.05029-.0001537*T);
+  const e=.016708634-T*(.000042037+1.267e-7*T);
+  const C=Math.sin(M*d2r)*(1.914602-T*(.004817+.000014*T))+Math.sin(2*M*d2r)*(.019993-.000101*T)+Math.sin(3*M*d2r)*.000289;
+  const om=125.04-1934.136*T,lam=L0+C-.00569-.00478*Math.sin(om*d2r);
+  const eps=23+(26+(21.448-T*(46.815+T*(.00059-T*.001813)))/60)/60+.00256*Math.cos(om*d2r);
+  const dec=Math.asin(Math.sin(eps*d2r)*Math.sin(lam*d2r));
+  const y=Math.tan(eps*d2r/2)**2;
+  const eot=4*r2d*(y*Math.sin(2*L0*d2r)-2*e*Math.sin(M*d2r)+4*e*y*Math.sin(M*d2r)*Math.cos(2*L0*d2r)-.5*y*y*Math.sin(4*L0*d2r)-1.25*e*e*Math.sin(2*M*d2r));
+  const utc=date.getUTCHours()*60+date.getUTCMinutes()+date.getUTCSeconds()/60;
+  const tst=((utc+eot+4*lon)%1440+1440)%1440,ha=(tst/4-180)*d2r,la=lat*d2r;
+  const cz=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha);
+  const elev=90-Math.acos(Math.max(-1,Math.min(1,cz)))*r2d;
+  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))*r2d+180+360)%360;
+  return {elev,az,dec:dec*r2d,noonUtc:720-4*lon-eot};
+}
+const card=a=>['N','NE','E','SE','S','SO','O','NO'][Math.round(a/45)%8];
+let sunAz=null,sunEl=null;
+
+function update(){
+  const lat=num('lat'),lon=num('lon');
+  if(lat===null||lon===null||Math.abs(lat)>90||Math.abs(lon)>180){for(const i of['noon','june','sunNow','shadow'])$(i).textContent='–';sunAz=null;return}
+  const now=new Date(),s=sun(now,lat,lon);
+  const mid=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
+  const noon=new Date(mid.getTime()+s.noonUtc*6e4);
+  $('noon').textContent=noon.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});
+  const jy=now.getMonth()>5?now.getFullYear()+1:now.getFullYear();
+  const jd=new Date(Date.UTC(jy,5,21)),js=sun(new Date(jd.getTime()+sun(jd,lat,lon).noonUtc*6e4),lat,lon);
+  $('june').textContent=js.elev.toFixed(0)+'°';
+  sunAz=s.az;sunEl=s.elev;
+  $('sunNow').textContent=s.elev>0?Math.round(s.az)+'° '+card(s.az)+' · '+s.elev.toFixed(0)+'°':'de noche';
+  $('shadow').textContent=s.elev>3?Math.round((s.az+180)%360)+'° '+card((s.az+180)%360):'sin sombra';
+}
+
+function drawTargets(){
+  $('tchips').innerHTML=targets.map(([v,t])=>`<button type="button" data-v="${v}" class="${v===target?'on':''}">${t}</button>`).join('');
+  $('tgt').style.left=`calc(${target/90*100}% - 2px)`;
+}
+$('tchips').addEventListener('click',e=>{const v=+e.target.dataset.v;if(v){target=v;store.set('tgt',v);drawTargets();show()}});
+
+function show(){
+  const corr=num('corr')||0;
+  if(magH!==null){
+    const tH=((magH+corr)%360+360)%360;
+    $('dial').style.transform=`rotate(${-tH}deg)`;
+    $('dial').style.transformOrigin='100px 100px';
+    const diff=((0-tH+540)%360)-180;
+    const flat=tiltNow===null||tiltNow<25;
+    const el=$('dirSay');
+    if(!flat){el.textContent='Poné el celular horizontal para medir la dirección';el.className='say warn'}
+    else if(Math.abs(diff)<=3){el.textContent='Mirando al norte';el.className='say ok'}
+    else{el.textContent=`Girá ${Math.abs(Math.round(diff))}° hacia la ${diff>0?'derecha':'izquierda'}`;el.className='say'+(Math.abs(diff)<=10?' warn':'')}
+    if(sunAz!==null&&sunEl>0){const a=sunAz*d2r;$('sunDot').setAttribute('cx',100+82*Math.sin(a));$('sunDot').setAttribute('cy',100-82*Math.cos(a));$('sunDot').style.display=''}else $('sunDot').style.display='none';
+  }
+  if(tiltNow!==null){
+    $('tilt').textContent=tiltNow.toFixed(1)+'°';
+    const d=tiltNow-target,el=$('tiltSay');
+    $('cur').style.left=`calc(${Math.min(90,tiltNow)/90*100}% - 2px)`;
+    if(Math.abs(d)<=1.5){el.textContent=`Justo en ${target}°`;el.className='say ok';$('tilt').className='big ok'}
+    else{el.textContent=d<0?`Levantalo ${Math.abs(d).toFixed(0)}° más`:`Bajalo ${d.toFixed(0)}°`;el.className='say'+(Math.abs(d)<=5?' warn':'');$('tilt').className='big'+(Math.abs(d)<=5?' warn':'')}
+  }
+}
+
+function onOri(e){
+  if(e.beta==null)return;
+  gotEvent=true;
+  const b=e.beta*d2r,g=(e.gamma||0)*d2r;
+  tiltNow=Math.acos(Math.max(-1,Math.min(1,Math.cos(b)*Math.cos(g))))*r2d;
+  if(typeof e.webkitCompassHeading==='number')magH=e.webkitCompassHeading;
+  else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))magH=(360-e.alpha)%360;
+  show();
+}
+
+$('start').addEventListener('click',async()=>{
+  const st=$('status');
+  st.textContent='Pidiendo permiso…';st.className='';
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=='granted'){st.textContent='No se dio permiso a los sensores.';st.className='warn';return}
+    }
+  }catch(err){}
+  try{
+    const p=await Promise.race([window.claude?.use?.('permissions'),new Promise(r=>setTimeout(()=>r(null),1500))]);
+    if(p&&p.request)await p.request(['motion']).catch(()=>{});
+  }catch(err){}
+  if('ondeviceorientationabsolute' in window)addEventListener('deviceorientationabsolute',onOri);
+  addEventListener('deviceorientation',onOri);
+  setTimeout(()=>{
+    if(gotEvent){st.textContent=magH===null?'Inclinación lista. Este celular no da la brújula acá.':'Sensores activos.';st.className=magH===null?'warn':'ok'}
+    else{st.textContent='Los sensores no responden en este navegador. Probá en Chrome o Safari, fuera de otras apps.';st.className='warn'}
+  },1500);
+});
+
+$('cal').addEventListener('click',()=>{
+  const n=$('calNote');
+  if(magH===null){n.textContent='Primero activá los sensores.';return}
+  if(sunAz===null||sunEl<5){n.textContent='Para calibrar hace falta sol y las coordenadas cargadas.';return}
+  if(tiltNow!==null&&tiltNow>15){n.textContent='Poné el celular horizontal y volvé a tocar Calibrar.';return}
+  const want=(sunAz+180)%360;
+  const c=((want-magH+540)%360)-180;
+  $('corr').value=c.toFixed(1);store.set('op_corr',$('corr').value);
+  n.textContent=`Listo: la brújula se corrigió ${c.toFixed(1)}°.`;
+  show();
+});
+
+$('gps').addEventListener('click',()=>{
+  const n=$('gpsNote');
+  if(!navigator.geolocation){n.textContent='Este navegador no da la ubicación. Escribí las coordenadas a mano.';return}
+  n.textContent='Buscando la ubicación…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    $('lat').value=p.coords.latitude.toFixed(4);$('lon').value=p.coords.longitude.toFixed(4);
+    for(const k of['lat','lon'])store.set('op_'+k,$(k).value);
+    n.textContent=`Ubicación tomada, con unos ${Math.round(p.coords.accuracy)} m de precisión.`;update();show();
+  },e=>{n.textContent=e.code===1?'No se dio permiso al GPS. Activalo en el candado de la barra de direcciones, o escribí las coordenadas a mano.':'No se pudo leer el GPS. Probá al aire libre o escribí las coordenadas a mano.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+});
+$('mvd').addEventListener('click',()=>{$('lat').value='-34.90';$('lon').value='-56.16';for(const k of['lat','lon'])store.set('op_'+k,$(k).value);update();show()});
+for(const k of['lat','lon','corr'])$(k).addEventListener('input',()=>{store.set('op_'+k,$(k).value);update();show()});
+
+drawTargets();update();setInterval(()=>{update();show()},30000);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
