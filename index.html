@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orientar el panel solar</title>
-<meta name="claude:search" content="Herramienta para orientar un panel solar con el celular: calcula el sol para unas coordenadas, marca el norte verdadero con la brújula del teléfono y mide la inclinación del panel apoyando el celular encima. Se parece a una brújula y un inclinómetro solar en una sola pantalla.">
+<meta name="claude:search" content="Herramienta para orientar un panel solar con el celular: toma la ubicación, calcula el sol y la declinación magnética, marca el norte verdadero, mide la inclinación y la dirección del panel con el celular apoyado encima, avisa con un pitido, estima la energía de cada mes y revisa si árboles o muros tapan el sol de invierno. Parece una brújula, un inclinómetro y un diagrama de trayectoria solar en una sola pantalla.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef5ff,#08142e);--sky:light-dark(#1d5fc4,#102a5c);--card:light-dark(#ffffff,#0f2148);--ink:light-dark(#0c1a33,#eaf1ff);--soft:light-dark(#4b5b78,#a9b8d6);--sun:#ffc928;--ok:light-dark(#11803f,#4fd286);--warn:light-dark(#a35a00,#ffb547);--line:light-dark(#d6e2f5,#24396b)}
+:root{color-scheme:light dark;--bg:light-dark(#eef5ff,#08142e);--sky:light-dark(#1d5fc4,#102a5c);--card:light-dark(#ffffff,#0f2148);--ink:light-dark(#0c1a33,#eaf1ff);--soft:light-dark(#4b5b78,#a9b8d6);--sun:#ffc928;--ok:light-dark(#11803f,#4fd286);--warn:light-dark(#a35a00,#ffb547);--bad:light-dark(#b3261e,#ff8a80);--line:light-dark(#d6e2f5,#24396b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
@@ -16,43 +16,59 @@ header{background:var(--sky);color:#fff;padding:28px 16px 64px}
 header div,main{max-width:760px;margin:0 auto}
 h1{font:800 clamp(32px,7vw,46px)/1.05 "Red Hat Display",sans-serif;margin:0 0 8px}
 header p{margin:0;color:#dbe7ff;max-width:60ch}
+nav{display:flex;gap:8px;overflow-x:auto;margin-top:14px}
+nav a{flex:none;color:#fff;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;text-decoration:none;font-size:14px}
 main{padding:0 16px 40px;margin-top:-44px;display:grid;gap:16px}
 section{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
 h2{font:700 21px/1.2 "Red Hat Display",sans-serif;margin:0 0 12px}
 label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
 input{width:100%;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--sky)}
+.check{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);margin-top:12px}
 button{font:500 16px "Red Hat Text",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button.main{background:var(--sun);border-color:var(--sun);color:#2a1d00}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .fact{background:var(--bg);border-radius:12px;padding:10px 12px}
-.fact b{display:block;font:700 24px/1.1 "Red Hat Display",sans-serif}
+.fact b{display:block;font:700 22px/1.15 "Red Hat Display",sans-serif}
 .fact span{font-size:13px;color:var(--soft)}
 .big{font:800 clamp(56px,16vw,84px)/1 "Red Hat Display",sans-serif;text-align:center;margin:8px 0}
 .say{text-align:center;font-size:18px;font-weight:500;margin:4px 0 10px}
 .note{font-size:14px;color:var(--soft);margin:8px 0 0}
-.ok{color:var(--ok)}.warn{color:var(--warn)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 .bar{position:relative;height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);margin:10px 0 4px}
 .bar i{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px}
 #tgt{background:var(--sun)}#cur{background:var(--ink)}
 .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
-svg{display:block;margin:0 auto;width:min(280px,80vw);height:auto}
+#comp{display:block;margin:0 auto;width:min(280px,80vw);height:auto}
 #status{margin:10px 0 0;font-weight:500}
-ol{margin:8px 0 0;padding-inline-start:20px}
+.mode{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);color:var(--soft);margin-bottom:6px}
+.months{display:grid;gap:6px;margin-top:12px}
+.m{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:14px}
+.m .track{position:relative;height:18px;background:var(--bg);border-radius:6px;overflow:hidden}
+.m .fill{position:absolute;inset:0 auto 0 0;background:var(--sky);border-radius:6px}
+.m .fill.low{background:var(--bad)}
+.m .need{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.m b{text-align:end;font-weight:500}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+#path{display:block;width:100%;height:auto;margin-top:12px}
+.pts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.pts li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:4px 4px 4px 12px;font-size:15px}
 @media(prefers-reduced-motion:no-preference){#dial{transition:transform .15s linear}}
 </style>
 </head>
 <body>
 <header><div>
 <h1>Orientar el panel solar</h1>
-<p>Cargá dónde está el panel, activá los sensores del celular y movelo hasta que la dirección y el ángulo queden en verde.</p>
+<p>Cargá dónde va el panel, activá los sensores y movelo hasta que la dirección y el ángulo queden en verde.</p>
+<nav><a href="#lugar">Lugar</a><a href="#direccion">Dirección</a><a href="#inclinacion">Inclinación</a><a href="#energia">Energía</a><a href="#sombras">Sombras</a></nav>
 </div></header>
 <main>
 
-<section>
+<section id="lugar">
 <h2>Dónde va el panel</h2>
 <div class="row">
 <div><label for="lat">Latitud (sur, negativa)</label><input id="lat" inputmode="decimal" placeholder="-34.90"></div>
@@ -65,18 +81,22 @@ ol{margin:8px 0 0;padding-inline-start:20px}
 <div class="fact"><b id="june">–</b><span>altura del sol el 21 de junio al mediodía</span></div>
 <div class="fact"><b id="sunNow">–</b><span>sol ahora: dirección y altura</span></div>
 <div class="fact"><b id="shadow">–</b><span>hacia dónde va ahora la sombra de un palo</span></div>
+<div class="fact"><b id="decl">–</b><span>la brújula se desvía del norte verdadero (modelo WMM 2025)</span></div>
+<div class="fact"><b id="bestW">–</b><span>ángulo sugerido para invierno</span></div>
 </div>
 </section>
 
 <section>
 <h2>Sensores del celular</h2>
 <button id="start" class="main" type="button">Activar sensores</button>
+<label class="check"><input type="checkbox" id="snd" checked> Pitido y vibración al llegar al ángulo y al norte</label>
 <p id="status" class="note">Abrí esta página en Chrome o Safari y tocá el botón. En iPhone te pide permiso.</p>
 </section>
 
-<section>
+<section id="direccion">
 <h2>Dirección: el frente del panel al norte</h2>
-<svg viewBox="0 0 200 200" role="img" aria-label="Brújula: la flecha amarilla marca el norte verdadero">
+<span class="mode" id="mode">Esperando los sensores</span>
+<svg id="comp" viewBox="0 0 200 200" role="img" aria-label="Brújula: la flecha amarilla marca el norte verdadero">
 <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
 <polygon points="100,4 92,20 108,20" fill="currentColor"/>
 <g id="dial">
@@ -87,15 +107,15 @@ ol{margin:8px 0 0;padding-inline-start:20px}
 </g>
 </svg>
 <p class="say" id="dirSay">Activá los sensores</p>
-<p class="note">Poné el celular horizontal, con la parte de arriba apuntando hacia donde mira el frente del panel. El triángulo de arriba es el celular, la flecha amarilla es el norte verdadero y el punto amarillo, el sol.</p>
+<p class="note">Dos formas de medir. Apoyado en el panel: poné el celular sobre el vidrio, con la pantalla hacia arriba, y te dice hacia dónde mira el panel. Horizontal: con el celular plano, la parte de arriba apuntando hacia donde mira el frente del panel. El triángulo de arriba es el frente, la flecha amarilla el norte verdadero y el punto amarillo, el sol.</p>
 <div class="row" style="margin-top:12px">
-<div><label for="corr">Corrección de la brújula (°)</label><input id="corr" inputmode="decimal" value="0"></div>
+<div><label for="corr">Ajuste fino de la brújula (°)</label><input id="corr" inputmode="decimal" value="0"></div>
 <div style="align-self:end"><button id="cal" type="button">Calibrar con la sombra</button></div>
 </div>
-<p class="note" id="calNote">Para calibrar: clavá un palo vertical al sol, apoyá el celular horizontal con la parte de arriba siguiendo la sombra, hacia la punta, y tocá Calibrar. La brújula queda corregida al norte verdadero.</p>
+<p class="note" id="calNote">La desviación de la brújula ya se corrige sola con tu ubicación. Si querés afinar: clavá un palo vertical al sol, apoyá el celular horizontal con la parte de arriba siguiendo la sombra, hacia la punta, y tocá Calibrar.</p>
 </section>
 
-<section>
+<section id="inclinacion">
 <h2>Inclinación del panel</h2>
 <div class="chips" id="tchips"></div>
 <div class="big" id="tilt">–</div>
@@ -105,17 +125,82 @@ ol{margin:8px 0 0;padding-inline-start:20px}
 <p class="note">Da igual cómo apoyes el celular: mide cuánto se aparta el panel de la horizontal. Lo amarillo es el ángulo elegido y lo oscuro, el que mide ahora.</p>
 </section>
 
+<section id="energia">
+<h2>Energía de cada mes</h2>
+<div class="row">
+<div><label for="imp">Corriente del panel, Imp (A)</label><input id="imp" inputmode="decimal" value="3.29"></div>
+<div><label for="need">Consumo por día (Ah)</label><input id="need" inputmode="decimal" value="6"></div>
+</div>
+<div class="cmp" id="cmp"></div>
+<div class="months" id="months"></div>
+<p class="note">Ah por día que carga el panel con regulador PWM, al ángulo elegido arriba, mirando al norte. La raya oscura es tu consumo y en rojo, los meses que no llegan. Es una estimación con la nubosidad típica del sur de Uruguay y 20 % de pérdidas; para tu sitio exacto, compará en PVGIS.</p>
+</section>
+
+<section id="sombras">
+<h2>¿Algo tapa el sol?</h2>
+<p class="note" style="margin-top:0">Parate donde va el panel. Mirá a lo largo del borde de arriba del celular, como una mira, apuntando a la punta del árbol o del muro, y tocá Marcar. Marcá varios puntos a lo largo del obstáculo.</p>
+<div class="chips"><button id="mark" class="main" type="button">Marcar punto</button><button id="clr" type="button">Borrar todo</button></div>
+<p class="say" id="aim">–</p>
+<svg id="path" viewBox="0 0 340 200" role="img" aria-label="Trayectoria del sol en junio, en los equinoccios y en diciembre, con los obstáculos marcados"></svg>
+<p class="say" id="shadeSay">Sin obstáculos marcados</p>
+<ul class="pts" id="pts"></ul>
+</section>
+
 </main>
 <script>
 {
+const WMM=[[1,0,-29351.8,0.0,12.0,0.0],[1,1,-1410.8,4545.4,9.7,-21.5],[2,0,-2556.6,0.0,-11.6,0.0],[2,1,2951.1,-3133.6,-5.2,-27.7],[2,2,1649.3,-815.1,-8.0,-12.1],[3,0,1361.0,0.0,-1.3,0.0],[3,1,-2404.1,-56.6,-4.2,4.0],[3,2,1243.8,237.5,0.4,-0.3],[3,3,453.6,-549.5,-15.6,-4.1],[4,0,895.0,0.0,-1.6,0.0],[4,1,799.5,278.6,-2.4,-1.1],[4,2,55.7,-133.9,-6.0,4.1],[4,3,-281.1,212.0,5.6,1.6],[4,4,12.1,-375.6,-7.0,-4.4],[5,0,-233.2,0.0,0.6,0.0],[5,1,368.9,45.4,1.4,-0.5],[5,2,187.2,220.2,0.0,2.2],[5,3,-138.7,-122.9,0.6,0.4],[5,4,-142.0,43.0,2.2,1.7],[5,5,20.9,106.1,0.9,1.9],[6,0,64.4,0.0,-0.2,0.0],[6,1,63.8,-18.4,-0.4,0.3],[6,2,76.9,16.8,0.9,-1.6],[6,3,-115.7,48.8,1.2,-0.4],[6,4,-40.9,-59.8,-0.9,0.9],[6,5,14.9,10.9,0.3,0.7],[6,6,-60.7,72.7,0.9,0.9],[7,0,79.5,0.0,-0.0,0.0],[7,1,-77.0,-48.9,-0.1,0.6],[7,2,-8.8,-14.4,-0.1,0.5],[7,3,59.3,-1.0,0.5,-0.8],[7,4,15.8,23.4,-0.1,0.0],[7,5,2.5,-7.4,-0.8,-1.0],[7,6,-11.1,-25.1,-0.8,0.6],[7,7,14.2,-2.3,0.8,-0.2],[8,0,23.2,0.0,-0.1,0.0],[8,1,10.8,7.1,0.2,-0.2],[8,2,-17.5,-12.6,0.0,0.5],[8,3,2.0,11.4,0.5,-0.4],[8,4,-21.7,-9.7,-0.1,0.4],[8,5,16.9,12.7,0.3,-0.5],[8,6,15.0,0.7,0.2,-0.6],[8,7,-16.8,-5.2,-0.0,0.3],[8,8,0.9,3.9,0.2,0.2],[9,0,4.6,0.0,-0.0,0.0],[9,1,7.8,-24.8,-0.1,-0.3],[9,2,3.0,12.2,0.1,0.3],[9,3,-0.2,8.3,0.3,-0.3],[9,4,-2.5,-3.3,-0.3,0.3],[9,5,-13.1,-5.2,0.0,0.2],[9,6,2.4,7.2,0.3,-0.1],[9,7,8.6,-0.6,-0.1,-0.2],[9,8,-8.7,0.8,0.1,0.4],[9,9,-12.9,10.0,-0.1,0.1],[10,0,-1.3,0.0,0.1,0.0],[10,1,-6.4,3.3,0.0,0.0],[10,2,0.2,0.0,0.1,-0.0],[10,3,2.0,2.4,0.1,-0.2],[10,4,-1.0,5.3,-0.0,0.1],[10,5,-0.6,-9.1,-0.3,-0.1],[10,6,-0.9,0.4,0.0,0.1],[10,7,1.5,-4.2,-0.1,0.0],[10,8,0.9,-3.8,-0.1,-0.1],[10,9,-2.7,0.9,-0.0,0.2],[10,10,-3.9,-9.1,-0.0,-0.0],[11,0,2.9,0.0,0.0,0.0],[11,1,-1.5,0.0,-0.0,-0.0],[11,2,-2.5,2.9,0.0,0.1],[11,3,2.4,-0.6,0.0,-0.0],[11,4,-0.6,0.2,0.0,0.1],[11,5,-0.1,0.5,-0.1,-0.0],[11,6,-0.6,-0.3,0.0,-0.0],[11,7,-0.1,-1.2,-0.0,0.1],[11,8,1.1,-1.7,-0.1,-0.0],[11,9,-1.0,-2.9,-0.1,0.0],[11,10,-0.2,-1.8,-0.1,0.0],[11,11,2.6,-2.3,-0.1,0.0],[12,0,-2.0,0.0,0.0,0.0],[12,1,-0.2,-1.3,0.0,-0.0],[12,2,0.3,0.7,-0.0,0.0],[12,3,1.2,1.0,-0.0,-0.1],[12,4,-1.3,-1.4,-0.0,0.1],[12,5,0.6,-0.0,-0.0,-0.0],[12,6,0.6,0.6,0.1,-0.0],[12,7,0.5,-0.1,-0.0,-0.0],[12,8,-0.1,0.8,0.0,0.0],[12,9,-0.4,0.1,0.0,-0.0],[12,10,-0.2,-1.0,-0.1,-0.0],[12,11,-1.3,0.1,-0.0,0.0],[12,12,-0.7,0.2,-0.1,-0.1]];
 const $=i=>document.getElementById(i), d2r=Math.PI/180, r2d=180/Math.PI;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const targets=[[55,'Invierno 55°'],[45,'Medio 45°'],[30,'Todo el año 30°']];
-let target=+store.get('tgt')||55, magH=null, tiltNow=null, gotEvent=false;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const GHI_REF=[6.8,5.9,4.8,3.5,2.5,2.0,2.2,2.9,4.0,5.2,6.4,6.9], REF_LAT=-34.9;
+let target=+store.get('tgt')||55, alphaAbs=null, iosHead=null, ori=null, tiltNow=null, gotEvent=false, decl=0, sunAz=null, sunEl=null;
+let pts=[];try{pts=JSON.parse(store.get('op_pts')||'[]')}catch(e){pts=[]}
 
-for(const k of ['lat','lon','corr']){const v=store.get('op_'+k);if(v!==null)$(k).value=v}
+for(const k of ['lat','lon','corr','imp','need']){const v=store.get('op_'+k);if(v!==null)$(k).value=v}
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:null};
+const norm=a=>((a%360)+360)%360, card=a=>['N','NE','E','SE','S','SO','O','NO'][Math.round(norm(a)/45)%8];
 
-function num(id){const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:null}
+function declination(latDeg,lonDeg,year){
+  const t=year-2025,d2r=Math.PI/180,a=6378.137,b=6356.7523142,re=6371.2,h=0;
+  const N=12,G=[],H=[];
+  for(let n=0;n<=N;n++){G.push(new Array(N+1).fill(0));H.push(new Array(N+1).fill(0))}
+  for(const [n,m,g,hh,gd,hd] of WMM){G[n][m]=g+gd*t;H[n][m]=hh+hd*t}
+  const sl=Math.sin(latDeg*d2r),cl=Math.cos(latDeg*d2r),a2=a*a,b2=b*b,c2=a2-b2,a4=a2*a2,b4=b2*b2,c4=a4-b4;
+  const q=Math.sqrt(a2-c2*sl*sl),q1=h*q,q2=((q1+a2)/(q1+b2))**2;
+  const ct=sl/Math.sqrt(q2*cl*cl+sl*sl),st=Math.sqrt(1-ct*ct);
+  const r=Math.sqrt(h*h+2*q1+(a4-c4*sl*sl)/(q*q)),dd=Math.sqrt(a2*cl*cl+b2*sl*sl);
+  const ca=(h+dd)/r,sa=c2*cl*sl/(r*dd);
+  const P=[],dP=[];
+  for(let n=0;n<=N;n++){P.push(new Array(N+1).fill(0));dP.push(new Array(N+1).fill(0))}
+  P[0][0]=1;
+  for(let n=1;n<=N;n++){
+    for(let m=0;m<=n;m++){
+      if(m===n){
+        if(n===1){P[1][1]=st;dP[1][1]=ct}
+        else{const k=Math.sqrt((2*n-1)/(2*n));P[n][n]=k*st*P[n-1][n-1];dP[n][n]=k*(st*dP[n-1][n-1]+ct*P[n-1][n-1])}
+      }else{
+        const k1=2*n-1,k2=n>=2&&n-2>=m?Math.sqrt((n-1)**2-m*m):0,k3=Math.sqrt(n*n-m*m);
+        const p2=n-2>=m?P[n-2][m]:0,dp2=n-2>=m?dP[n-2][m]:0;
+        P[n][m]=(k1*ct*P[n-1][m]-k2*p2)/k3;
+        dP[n][m]=(k1*(ct*dP[n-1][m]-st*P[n-1][m])-k2*dp2)/k3;
+      }
+    }
+  }
+  const lon=lonDeg*d2r;let X=0,Y=0,Z=0;
+  for(let n=1;n<=N;n++){
+    const ar=(re/r)**(n+2);
+    for(let m=0;m<=n;m++){
+      const cm=Math.cos(m*lon),sm=Math.sin(m*lon),gh=G[n][m]*cm+H[n][m]*sm;
+      X+=ar*gh*dP[n][m];
+      Y+=ar*m*(G[n][m]*sm-H[n][m]*cm)*P[n][m]/st;
+      Z+=-(n+1)*ar*gh*P[n][m];
+    }
+  }
+  const Xg=X*ca+Z*sa;
+  return Math.atan2(Y,Xg)/d2r;
+}
 
 function sun(date,lat,lon){
   const jd=date/864e5+2440587.5,T=(jd-2451545)/36525;
@@ -132,69 +217,130 @@ function sun(date,lat,lon){
   const tst=((utc+eot+4*lon)%1440+1440)%1440,ha=(tst/4-180)*d2r,la=lat*d2r;
   const cz=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha);
   const elev=90-Math.acos(Math.max(-1,Math.min(1,cz)))*r2d;
-  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))*r2d+180+360)%360;
-  return {elev,az,dec:dec*r2d,noonUtc:720-4*lon-eot};
+  const az=norm(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))*r2d+180);
+  return {elev,az,noonUtc:720-4*lon-eot};
 }
-const card=a=>['N','NE','E','SE','S','SO','O','NO'][Math.round(a/45)%8];
-let sunAz=null,sunEl=null;
+const dayUTC=(y,m,d)=>new Date(Date.UTC(y,m,d));
+const hm=d=>d.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});
+function noonOf(day,lat,lon){return new Date(day.getTime()+sun(day,lat,lon).noonUtc*6e4)}
+
+function H0(lat,n){
+  const la=lat*d2r,dl=23.45*Math.sin(2*Math.PI*(284+n)/365)*d2r,ws=Math.acos(Math.max(-1,Math.min(1,-Math.tan(la)*Math.tan(dl))));
+  return 24/Math.PI*1.367*(1+.033*Math.cos(2*Math.PI*n/365))*(Math.cos(la)*Math.cos(dl)*Math.sin(ws)+ws*Math.sin(la)*Math.sin(dl));
+}
+const NDAY=[17,47,75,105,135,162,198,228,258,288,318,344];
+function tiltedDaily(lat,beta,m){
+  const n=NDAY[m],la=lat*d2r,b=beta*d2r,dl=23.45*Math.sin(2*Math.PI*(284+n)/365)*d2r;
+  const kt=Math.min(.75,GHI_REF[m]/H0(REF_LAT,n)),H=kt*H0(lat,n);
+  const fd=Math.max(.1,Math.min(.95,1.391-3.560*kt+4.189*kt*kt-2.137*kt**3));
+  const sgn=lat<0?1:-1,lt=la+sgn*b;
+  const ws=Math.acos(Math.max(-1,Math.min(1,-Math.tan(la)*Math.tan(dl))));
+  const ws2=Math.min(ws,Math.acos(Math.max(-1,Math.min(1,-Math.tan(lt)*Math.tan(dl)))));
+  const rb=Math.max(0,(Math.cos(lt)*Math.cos(dl)*Math.sin(ws2)+ws2*Math.sin(lt)*Math.sin(dl))/(Math.cos(la)*Math.cos(dl)*Math.sin(ws)+ws*Math.sin(la)*Math.sin(dl)));
+  return H*((1-fd)*rb+fd*(1+Math.cos(b))/2+.2*(1-Math.cos(b))/2);
+}
 
 function update(){
   const lat=num('lat'),lon=num('lon');
-  if(lat===null||lon===null||Math.abs(lat)>90||Math.abs(lon)>180){for(const i of['noon','june','sunNow','shadow'])$(i).textContent='–';sunAz=null;return}
+  if(lat===null||lon===null||Math.abs(lat)>90||Math.abs(lon)>180){for(const i of['noon','june','sunNow','shadow','decl','bestW'])$(i).textContent='–';sunAz=null;decl=0;energy();drawPath();return}
   const now=new Date(),s=sun(now,lat,lon);
-  const mid=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
-  const noon=new Date(mid.getTime()+s.noonUtc*6e4);
-  $('noon').textContent=noon.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});
+  $('noon').textContent=hm(noonOf(dayUTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),lat,lon));
   const jy=now.getMonth()>5?now.getFullYear()+1:now.getFullYear();
-  const jd=new Date(Date.UTC(jy,5,21)),js=sun(new Date(jd.getTime()+sun(jd,lat,lon).noonUtc*6e4),lat,lon);
-  $('june').textContent=js.elev.toFixed(0)+'°';
+  const jn=noonOf(dayUTC(jy,5,21),lat,lon),je=sun(jn,lat,lon).elev;
+  $('june').textContent=je.toFixed(0)+'°';
+  $('bestW').textContent=Math.round(90-je)+'°';
   sunAz=s.az;sunEl=s.elev;
   $('sunNow').textContent=s.elev>0?Math.round(s.az)+'° '+card(s.az)+' · '+s.elev.toFixed(0)+'°':'de noche';
-  $('shadow').textContent=s.elev>3?Math.round((s.az+180)%360)+'° '+card((s.az+180)%360):'sin sombra';
+  $('shadow').textContent=s.elev>3?Math.round(norm(s.az+180))+'° '+card(s.az+180):'sin sombra';
+  const yr=now.getFullYear()+now.getMonth()/12;
+  decl=declination(lat,lon,yr);
+  $('decl').textContent=Math.abs(decl).toFixed(1)+'° al '+(decl<0?'oeste':'este');
+  energy();drawPath();
+}
+
+let actx=null,lastBeep={t:0,d:0};
+function beep(kind){
+  if(!$('snd').checked)return;
+  const now=Date.now();if(now-lastBeep[kind]<1500)return;lastBeep[kind]=now;
+  try{if(actx){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=kind==='t'?880:1320;g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.25);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.26)}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(kind==='t'?120:[60,60,60])}catch(e){}
 }
 
 function drawTargets(){
   $('tchips').innerHTML=targets.map(([v,t])=>`<button type="button" data-v="${v}" class="${v===target?'on':''}">${t}</button>`).join('');
   $('tgt').style.left=`calc(${target/90*100}% - 2px)`;
 }
-$('tchips').addEventListener('click',e=>{const v=+e.target.dataset.v;if(v){target=v;store.set('tgt',v);drawTargets();show()}});
+$('tchips').addEventListener('click',e=>{const v=+e.target.dataset.v;if(v){target=v;store.set('tgt',v);drawTargets();show();energy()}});
 
+function vectors(){
+  if(!ori)return null;
+  const a=(alphaAbs??0)*d2r,b=ori.b*d2r,g=ori.g*d2r;
+  const cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+  return {n:[cG*sA*sB+cA*sG, sA*sG-cA*cG*sB, cB*cG], top:[-cB*sA, cA*cB, sB]};
+}
+function magHeadingTop(){if(iosHead!==null)return iosHead;return alphaAbs===null?null:norm(360-alphaAbs)}
+
+let inTilt=false,inDir=false;
 function show(){
   const corr=num('corr')||0;
-  if(magH!==null){
-    const tH=((magH+corr)%360+360)%360;
-    $('dial').style.transform=`rotate(${-tH}deg)`;
-    $('dial').style.transformOrigin='100px 100px';
-    const diff=((0-tH+540)%360)-180;
-    const flat=tiltNow===null||tiltNow<25;
-    const el=$('dirSay');
-    if(!flat){el.textContent='Poné el celular horizontal para medir la dirección';el.className='say warn'}
-    else if(Math.abs(diff)<=3){el.textContent='Mirando al norte';el.className='say ok'}
-    else{el.textContent=`Girá ${Math.abs(Math.round(diff))}° hacia la ${diff>0?'derecha':'izquierda'}`;el.className='say'+(Math.abs(diff)<=10?' warn':'')}
-    if(sunAz!==null&&sunEl>0){const a=sunAz*d2r;$('sunDot').setAttribute('cx',100+82*Math.sin(a));$('sunDot').setAttribute('cy',100-82*Math.cos(a));$('sunDot').style.display=''}else $('sunDot').style.display='none';
-  }
   if(tiltNow!==null){
     $('tilt').textContent=tiltNow.toFixed(1)+'°';
     const d=tiltNow-target,el=$('tiltSay');
     $('cur').style.left=`calc(${Math.min(90,tiltNow)/90*100}% - 2px)`;
+    const ok=Math.abs(d)<=1;
+    if(ok&&!inTilt)beep('t');inTilt=ok;
     if(Math.abs(d)<=1.5){el.textContent=`Justo en ${target}°`;el.className='say ok';$('tilt').className='big ok'}
     else{el.textContent=d<0?`Levantalo ${Math.abs(d).toFixed(0)}° más`:`Bajalo ${d.toFixed(0)}°`;el.className='say'+(Math.abs(d)<=5?' warn':'');$('tilt').className='big'+(Math.abs(d)<=5?' warn':'')}
   }
+  const mh=magHeadingTop();
+  if(mh===null||tiltNow===null)return;
+  let ref,how;
+  if(tiltNow>=15&&iosHead===null&&alphaAbs!==null){
+    const v=vectors();ref=norm(Math.atan2(v.n[0],v.n[1])*r2d+decl+corr);how='panel';
+    $('mode').textContent='Apoyado en el panel: mide hacia dónde mira';
+  }else if(tiltNow<25){
+    ref=norm(mh+decl+corr);how='flat';
+    $('mode').textContent='Horizontal: mide hacia dónde apunta la parte de arriba';
+  }else{
+    $('mode').textContent=iosHead!==null?'En iPhone, poné el celular horizontal para la dirección':'Poné el celular horizontal o apoyado en el panel';
+    $('dirSay').textContent='Esperando una posición estable';$('dirSay').className='say warn';return;
+  }
+  $('dial').style.transformOrigin='100px 100px';
+  $('dial').style.transform=`rotate(${-ref}deg)`;
+  const diff=((0-ref+540)%360)-180,el=$('dirSay'),ok=Math.abs(diff)<=3;
+  if(ok&&!inDir)beep('d');inDir=ok;
+  if(ok){el.textContent=how==='panel'?`El panel mira al norte (${Math.round(ref)}°)`:'Mirando al norte';el.className='say ok'}
+  else if(how==='panel'){el.textContent=`El panel mira a ${Math.round(ref)}° ${card(ref)}: giralo ${Math.abs(Math.round(diff))}° hacia el ${diff>0?'este':'oeste'}`;el.className='say'+(Math.abs(diff)<=10?' warn':'')}
+  else{el.textContent=`Girá ${Math.abs(Math.round(diff))}° hacia la ${diff>0?'derecha':'izquierda'}`;el.className='say'+(Math.abs(diff)<=10?' warn':'')}
+  if(sunAz!==null&&sunEl>0){const a=sunAz*d2r;$('sunDot').setAttribute('cx',100+82*Math.sin(a));$('sunDot').setAttribute('cy',100-82*Math.cos(a));$('sunDot').style.display=''}else $('sunDot').style.display='none';
+  aimShow();
 }
+
+function aim(){
+  if(!ori)return null;
+  const el=ori.b;
+  let az=null;
+  if(iosHead!==null)az=iosHead;else if(alphaAbs!==null){const v=vectors();az=Math.atan2(v.top[0],v.top[1])*r2d}
+  if(az===null)return null;
+  return {az:norm(az+decl+(num('corr')||0)),el};
+}
+function aimShow(){const a=aim();$('aim').textContent=a?`Apuntando a ${Math.round(a.az)}° ${card(a.az)}, ${a.el.toFixed(0)}° de altura`:'–'}
 
 function onOri(e){
   if(e.beta==null)return;
   gotEvent=true;
+  ori={b:e.beta,g:e.gamma||0};
   const b=e.beta*d2r,g=(e.gamma||0)*d2r;
   tiltNow=Math.acos(Math.max(-1,Math.min(1,Math.cos(b)*Math.cos(g))))*r2d;
-  if(typeof e.webkitCompassHeading==='number')magH=e.webkitCompassHeading;
-  else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))magH=(360-e.alpha)%360;
+  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)iosHead=e.webkitCompassHeading;
+  else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))alphaAbs=e.alpha;
   show();
 }
 
 $('start').addEventListener('click',async()=>{
   const st=$('status');
   st.textContent='Pidiendo permiso…';st.className='';
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       const r=await DeviceOrientationEvent.requestPermission();
@@ -208,20 +354,20 @@ $('start').addEventListener('click',async()=>{
   if('ondeviceorientationabsolute' in window)addEventListener('deviceorientationabsolute',onOri);
   addEventListener('deviceorientation',onOri);
   setTimeout(()=>{
-    if(gotEvent){st.textContent=magH===null?'Inclinación lista. Este celular no da la brújula acá.':'Sensores activos.';st.className=magH===null?'warn':'ok'}
+    const noCompass=alphaAbs===null&&iosHead===null;
+    if(gotEvent){st.textContent=noCompass?'Inclinación lista. Este navegador no da la brújula.':'Sensores activos.';st.className=noCompass?'warn':'ok'}
     else{st.textContent='Los sensores no responden en este navegador. Probá en Chrome o Safari, fuera de otras apps.';st.className='warn'}
   },1500);
 });
 
 $('cal').addEventListener('click',()=>{
-  const n=$('calNote');
-  if(magH===null){n.textContent='Primero activá los sensores.';return}
+  const n=$('calNote'),mh=magHeadingTop();
+  if(mh===null){n.textContent='Primero activá los sensores.';return}
   if(sunAz===null||sunEl<5){n.textContent='Para calibrar hace falta sol y las coordenadas cargadas.';return}
   if(tiltNow!==null&&tiltNow>15){n.textContent='Poné el celular horizontal y volvé a tocar Calibrar.';return}
-  const want=(sunAz+180)%360;
-  const c=((want-magH+540)%360)-180;
+  const want=norm(sunAz+180),c=((want-mh-decl+540)%360)-180;
   $('corr').value=c.toFixed(1);store.set('op_corr',$('corr').value);
-  n.textContent=`Listo: la brújula se corrigió ${c.toFixed(1)}°.`;
+  n.textContent=`Listo: ajuste fino de ${c.toFixed(1)}° además de la desviación del lugar.`;
   show();
 });
 
@@ -233,10 +379,53 @@ $('gps').addEventListener('click',()=>{
     $('lat').value=p.coords.latitude.toFixed(4);$('lon').value=p.coords.longitude.toFixed(4);
     for(const k of['lat','lon'])store.set('op_'+k,$(k).value);
     n.textContent=`Ubicación tomada, con unos ${Math.round(p.coords.accuracy)} m de precisión.`;update();show();
-  },e=>{n.textContent=e.code===1?'No se dio permiso al GPS. Activalo en el candado de la barra de direcciones, o escribí las coordenadas a mano.':'No se pudo leer el GPS. Probá al aire libre o escribí las coordenadas a mano.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  },e=>{n.textContent=e.code===1?'No se dio permiso al GPS. Activalo en el candado de la barra de direcciones, o escribí las coordenadas a mano.':'No se pudo leer el GPS acá. Escribí las coordenadas a mano.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 });
 $('mvd').addEventListener('click',()=>{$('lat').value='-34.90';$('lon').value='-56.16';for(const k of['lat','lon'])store.set('op_'+k,$(k).value);update();show()});
-for(const k of['lat','lon','corr'])$(k).addEventListener('input',()=>{store.set('op_'+k,$(k).value);update();show()});
+for(const k of['lat','lon','corr','imp','need'])$(k).addEventListener('input',()=>{store.set('op_'+k,$(k).value);update();show()});
+
+function energy(){
+  const lat=num('lat'),imp=num('imp')||0,need=num('need')||0;
+  if(lat===null||Math.abs(lat)>66){$('months').innerHTML='';$('cmp').innerHTML='<p class="note">Cargá la latitud para ver la estimación.</p>';return}
+  const ah=b=>MES.map((_,m)=>tiltedDaily(lat,b,m)*imp*.8);
+  const cur=ah(target),max=Math.max(need,...cur)*1.08;
+  $('months').innerHTML=cur.map((v,m)=>`<div class="m"><span>${MES[m]}</span><div class="track"><div class="fill${v<need?' low':''}" style="width:${v/max*100}%"></div><div class="need" style="left:${need/max*100}%"></div></div><b>${v.toFixed(1)}</b></div>`).join('');
+  $('cmp').innerHTML=[30,45,55].map(b=>{const a=ah(b),w=Math.min(a[5],a[6]),low=a.filter(v=>v<need).length;return `<div class="fact"><b>${w.toFixed(1)} Ah</b><span>a ${b}°: peor mes; ${low?low+(low>1?' meses':' mes')+' no llegan':'todos llegan'}</span></div>`}).join('');
+}
+
+function drawPath(){
+  const svg=$('path'),lat=num('lat'),lon=num('lon');
+  const W=340,Hh=200,L=28,R=8,T=8,B=26,pw=W-L-R,ph=Hh-T-B;
+  const x=az=>L+((((az+540)%360)-180)+135)/270*pw, y=el=>T+ph-(Math.max(0,el)/90)*ph;
+  let g='';
+  for(const e of[0,30,60,90])g+=`<line x1="${L}" x2="${W-R}" y1="${y(e)}" y2="${y(e)}" stroke="currentColor" stroke-opacity=".15"/><text x="${L-4}" y="${y(e)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${e}°</text>`;
+  for(const [a,t] of[[270,'O'],[315,'NO'],[0,'N'],[45,'NE'],[90,'E']])g+=`<line x1="${x(a)}" x2="${x(a)}" y1="${T}" y2="${T+ph}" stroke="currentColor" stroke-opacity=".12"/><text x="${x(a)}" y="${Hh-8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${t}</text>`;
+  let res='Sin obstáculos marcados';
+  if(lat!==null&&lon!==null){
+    const yr=new Date().getFullYear();
+    const days=[[dayUTC(yr,5,21),'#e8452c','jun'],[dayUTC(yr,2,20),'#4fc1c6','mar/sep'],[dayUTC(yr,11,21),'#ffc928','dic']];
+    for(const [d,c,t] of days){
+      let p='',lastX=null;
+      for(let mnt=0;mnt<1440;mnt+=10){const s=sun(new Date(d.getTime()+mnt*6e4),lat,lon);if(s.elev<=0){lastX=null;continue}const rel=((s.az+540)%360)-180;if(Math.abs(rel)>135){lastX=null;continue}const X=x(s.az),Y=y(s.elev);p+=(lastX===null?'M':'L')+X.toFixed(1)+' '+Y.toFixed(1)+' ';lastX=X}
+      g+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+    }
+    g+=`<text x="${W-R}" y="${T+12}" font-size="11" text-anchor="end" fill="currentColor"><tspan fill="#ffc928">■</tspan> dic <tspan fill="#4fc1c6">■</tspan> mar/sep <tspan fill="#e8452c">■</tspan> jun</text>`;
+    if(pts.length){
+      const d=dayUTC(new Date().getMonth()>5?yr+1:yr,5,21);let shaded=[];
+      for(let mnt=0;mnt<1440;mnt+=5){const t=new Date(d.getTime()+mnt*6e4),s=sun(t,lat,lon);if(s.elev<=2)continue;
+        const hit=pts.some(p=>Math.abs(((p.az-s.az+540)%360)-180)<=5&&p.el>s.elev);if(hit)shaded.push(t)}
+      if(!shaded.length)res='No tapa el sol del 21 de junio';
+      else{const spans=[];let a=shaded[0],b=shaded[0];for(const t of shaded.slice(1)){if(t-b>16*6e4){spans.push([a,b]);a=t}b=t}spans.push([a,b]);res='El 21 de junio tapa el sol '+spans.map(([a,b])=>`de ${hm(a)} a ${hm(b)}`).join(' y ')}
+    }
+  }
+  for(const p of pts){const rel=((p.az+540)%360)-180;if(Math.abs(rel)>135)continue;g+=`<line x1="${x(p.az)}" x2="${x(p.az)}" y1="${y(0)}" y2="${y(p.el)}" stroke="currentColor" stroke-width="6" stroke-opacity=".45"/>`}
+  svg.innerHTML=g;
+  $('shadeSay').textContent=res;$('shadeSay').className='say'+(res.startsWith('El 21')?' bad':res.startsWith('No tapa')?' ok':'');
+  $('pts').innerHTML=pts.map((p,i)=>`<li><span>${Math.round(p.az)}° ${card(p.az)}, altura ${p.el.toFixed(0)}°</span><button type="button" data-i="${i}" aria-label="Borrar punto">Borrar</button></li>`).join('');
+}
+$('mark').addEventListener('click',()=>{const a=aim();if(!a||a.el<0){$('aim').textContent=a?'Apuntá hacia arriba, a la punta del obstáculo':'Activá los sensores primero';return}pts.push({az:a.az,el:a.el});store.set('op_pts',JSON.stringify(pts));drawPath()});
+$('clr').addEventListener('click',()=>{pts=[];store.set('op_pts','[]');drawPath()});
+$('pts').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){pts.splice(+i,1);store.set('op_pts',JSON.stringify(pts));drawPath()}});
 
 drawTargets();update();setInterval(()=>{update();show()},30000);
 }
