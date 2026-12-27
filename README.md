@@ -11,3 +11,7 @@ Página para orientar un panel solar con el celular:
 - marca árboles o muros apuntando con el celular y dice si tapan el sol del 21 de junio.
 
 Abrila en Chrome o Safari por https (GitHub Pages, Cloudflare Pages). El GPS y los sensores piden permiso la primera vez.
+
+## Memoria de la instalación
+
+[memoria.html](memoria.html): diagrama de la instalación de 12 V (panel Trisol 60 W, regulador HF210, batería Kaise 13 Ah, fusible, bornera y dos luces de 5 W), ángulos de montaje del panel (50° y 23° al oeste del norte verdadero), componentes, cálculos y notas de mantenimiento. Diciembre de 2026.
