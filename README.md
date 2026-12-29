@@ -15,3 +15,7 @@ Abrila en Chrome o Safari por https (GitHub Pages, Cloudflare Pages). El GPS y l
 ## Memoria de la instalación
 
 [memoria.html](memoria.html): diagrama de la instalación de 12 V (panel Trisol 60 W, regulador HF210, batería Kaise 13 Ah, fusible, bornera y dos luces de 5 W), ángulos de montaje del panel (50° y 23° al oeste del norte verdadero), componentes, cálculos y notas de mantenimiento. Diciembre de 2026.
+
+## Respaldo del módem
+
+[respaldo-modem/index.html](respaldo-modem/index.html): circuito para alimentar el módem de fibra desde la batería en un corte de luz (se prende con un botón, se automantiene con un Wemos D1 Mini Pro y se apaga por tiempo, batería baja, cuando la luz volvió hace 5 minutos o con un botón), con esquema, conexiones, componentes, prueba en un corte y un corte casero por baja tensión (TL431 + MOSFET) para luces y cargador. Programa: [respaldo-modem/respaldo_modem.ino](respaldo-modem/respaldo_modem.ino), sin compilar ni probar todavía.
