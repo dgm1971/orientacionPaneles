@@ -19,3 +19,5 @@ Abrila en Chrome o Safari por https (GitHub Pages, Cloudflare Pages). El GPS y l
 ## Respaldo del módem
 
 [respaldo-modem/index.html](respaldo-modem/index.html): circuito para alimentar el módem de fibra desde la batería en un corte de luz (se prende con un botón, se automantiene con un Wemos D1 Mini Pro y se apaga por tiempo, batería baja, cuando la luz volvió hace 5 minutos o con un botón), con esquema, conexiones, componentes, prueba en un corte y un corte casero por baja tensión (TL431 + MOSFET) para luces y cargador. Programa: [respaldo-modem/respaldo_modem.ino](respaldo-modem/respaldo_modem.ino), sin compilar ni probar todavía.
+
+Otras versiones posibles (temporizador Koson con botón, YYC-2 con botón, YYC-2 automática y variante con convertidor), con conexiones, precios y comparación: [respaldo-modem/alternativas.md](respaldo-modem/alternativas.md). La del Wemos es la candidata principal.
