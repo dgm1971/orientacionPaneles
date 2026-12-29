@@ -14,7 +14,8 @@ description: Usar al armar o actualizar una lista de compras con links y precios
 | Tienda | Qué tiene | Ejemplos |
 |---|---|---|
 | Electrónica UY (electronica.uy) | componentes sueltos | 7805 $ 40, BC337 pack de 10 $ 200, 1N5408 $ 30, SB5100 $ 50, kit de resistencias $ 200, pulsador 16 mm $ 60, placa 40×60 $ 110, preset 20k multivuelta $ 40, IRFP9140 $ 256, TL431 $ 29 (sin stock), YYC-2 $ 900 (sin stock) |
-| MicroUniversos (microuniversos.com) | placas y módulos | Wemos D1 Mini Pro $ 330, relé Songle 12 V $ 150 |
+| MicroUniversos (microuniversos.com) | placas y módulos | Wemos D1 Mini Pro $ 330 (22 en stock el 29/12), placa ESP-WROOM-32 $ 620, relé Songle 12 V $ 150 |
+| Electrónica UY, placas ESP | placas | ESP32-C3 SuperMini $ 400, NodeMCU V3 ESP8266 $ 440, ESP32 30 pines $ 620, Wemos D1 mini Pro $ 750, ESP-01 $ 290 (sin entrada analógica a la vista, no sirve para medir la batería) |
 | Distriseg (distriseg.uy) | temporizadores | Koson RELE12T USD 7,50 (cierra del 1 al 17 de enero) |
 | TGC | kits solares | donde se compró el kit |
 

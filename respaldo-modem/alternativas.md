@@ -1,6 +1,6 @@
 # Respaldo del módem: versiones posibles
 
-Todavía no está decidida la implementación final. La candidata más fuerte es la **versión A (Wemos/ESP)**, que está completa en [index.html](index.html) con su programa [respaldo_modem.ino](respaldo_modem.ino). Acá quedan las otras para comparar.
+Todavía no está decidida la implementación final. La candidata más fuerte es la **versión A (Wemos/ESP)**, con el Wemos D1 Mini Pro como placa por ser la más barata en Montevideo (29/12/2026), que está completa en [index.html](index.html) con su programa [respaldo_modem.ino](respaldo_modem.ino). Acá quedan las otras para comparar.
 
 Precios en pesos uruguayos, tomados de las páginas de las tiendas el 27 y 28 de diciembre de 2026. Confirmar precio y stock antes de comprar.
 

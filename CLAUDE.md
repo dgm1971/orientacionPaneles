@@ -39,7 +39,7 @@ Si un cambio en el código o en una página contradice esta lista, la lista gana
 - **No inventar datos de fábrica.** No se encontró la hoja de datos de la batería Kaise 13 Ah EV; lo que se dice de su corriente de carga es criterio general de plomo-ácido y se aclara así.
 - **Unidades y formato:** coma decimal en el texto para Daniel (12,6 V), punto en el código. Pesos uruguayos como `$ 1.300`, dólares como `USD 115`.
 - **Al cambiar una página,** revisá que el README siga describiéndola bien.
-- **Implementación final del respaldo sin decidir.** Daniel dijo (29/12/2026) que su candidata más fuerte es la placa ESP; mantené las otras versiones en `alternativas.md` hasta que elija.
+- **Respaldo del módem:** Daniel dijo (29/12/2026) que su candidata más fuerte es la placa ESP, y que la placa sea la más barata en Montevideo, cualquiera. Quedó el **Wemos D1 Mini Pro (ESP8266)**, $ 330 en MicroUniversos. Mantené las otras versiones en `alternativas.md` por si cambia de idea.
 
 ## Skills
 

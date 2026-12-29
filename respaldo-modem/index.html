@@ -441,14 +441,23 @@ void loop() {
   delay(50);
 }
 </pre>
-<p class="note">El archivo respaldo_modem.ino también va adjunto en el chat.</p>
-<h3>Para cargarlo y ajustarlo</h3>
+<p class="note">El programa también está en el repo, en respaldo-modem/respaldo_modem.ino.</p>
+<h3>Placa elegida</h3>
+<p>Queda el Wemos D1 Mini Pro porque es la más barata en Montevideo: $ 330 en MicroUniversos, con 22 en stock el 29/12/2026. La ESP32 más barata que se encontró es la ESP32-C3 SuperMini de Electrónica UY, a $ 400, y necesitaría otro programa y otras conexiones.</p>
+<h3>Para programarlo</h3>
 <ol>
-<li>En Arduino IDE instalá el paquete esp8266 y elegí la placa "LOLIN(WEMOS) D1 mini Pro".</li>
-<li>Cargá el programa por USB antes de soldar el Wemos a la placa.</li>
-<li>Cambiá <b>TIEMPO_MIN</b> para el tiempo encendido, <b>V_CORTE</b> para la tensión de corte y <b>SEG_CONFIRMA_RED</b> para cuánto tiempo tiene que estar la luz antes de apagar (300 s).</li>
-<li>Para calibrar la batería: con el circuito encendido, conectá el USB y abrí el monitor serie a 115200. Compará la tensión que muestra con la del tester y ajustá <b>CALIBRACION</b> (tester ÷ valor mostrado).</li>
+<li><b>Cable:</b> un micro USB que pase datos. Algunos cables solo cargan y la PC no ve la placa.</li>
+<li><b>Arduino IDE:</b> en Archivo &gt; Preferencias, en "Gestor de URLs adicionales de tarjetas", agregá <code>https://arduino.esp8266.com/stable/package_esp8266com_index.json</code>. Después, en el gestor de placas, instalá "esp8266" y elegí la placa "LOLIN(WEMOS) D1 mini Pro".</li>
+<li><b>Driver:</b> la placa trae un chip USB CP210x. Windows 10 y 11 casi siempre lo instalan solos; si no aparece el puerto COM, bajá el driver CP210x de Silicon Labs.</li>
+<li><b>Dónde programarlo:</b> con la placa fuera del circuito. Soldá tiras de pines hembra en la plaqueta para poder sacarla. Así el 5 V del USB no entra por la salida del 7805 cuando el circuito está apagado.</li>
 </ol>
+<h3>Para ajustarlo</h3>
+<ol>
+<li>Cambiá <b>TIEMPO_MIN</b> para el tiempo encendido, <b>V_CORTE</b> para la tensión de corte y <b>SEG_CONFIRMA_RED</b> para cuánto tiempo tiene que estar la luz antes de apagar (300 s).</li>
+<li>Para calibrar la batería: con la placa en el circuito y el circuito encendido, conectá el USB y abrí el monitor serie a 115200. Así el 7805 está alimentado. El Wemos suele traer un diodo entre el USB y su pin 5V, al lado del conector; si tu placa no lo tiene, hacé la calibración con un solo cable de 5 V conectado. Compará la tensión que muestra con la del tester y ajustá <b>CALIBRACION</b> (tester ÷ valor mostrado).</li>
+</ol>
+<h3>Alimentación del Wemos</h3>
+<p>El 7805 baja los 12 V de la batería a 5 V para el pin 5V del Wemos, que adentro tiene su propio regulador a 3,3 V. El 7805 necesita unos 2 V más que la salida, así que anda desde unos 7 V; con 10 V sobra. El Wemos con el WiFi apagado consume unos 70 a 80 mA, y la bobina del relé va directo a los 12 V, así que el 7805 disipa unos 0,5 W y no necesita disipador.</p>
 </section>
 
 <section id="prueba">

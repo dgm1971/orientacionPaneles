@@ -7,7 +7,7 @@ description: Usar antes de tocar algo del respaldo del módem (respaldo-modem/):
 
 **Objetivo de Daniel:** en un corte de luz, el módem de fibra no pasa a la batería solo. Daniel pulsa un botón, queda un tiempo alimentado desde la batería y se apaga solo. Apagado no debe gastar nada.
 
-**Estado (29/12/2026):** Daniel todavía no eligió la implementación final; dijo que su candidata más fuerte es la placa ESP. Nada está armado ni probado, el programa no está compilado y no se sabe qué tensión acepta su módem.
+**Estado (29/12/2026):** la candidata más fuerte de Daniel es la versión con placa ESP, y pidió la placa más barata en Montevideo, cualquiera: quedó el Wemos D1 Mini Pro ($ 330 en MicroUniversos; la ESP32 más barata era la C3 SuperMini de Electrónica UY, $ 400). Los pasos para programarlo y la alimentación están en la sección "Programa" de la página. Nada está armado ni probado, el programa no está compilado y no se sabe qué tensión acepta su módem.
 
 ## Versión con Wemos D1 Mini Pro (ESP8266), la desarrollada
 
