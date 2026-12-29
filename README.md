@@ -1,5 +1,7 @@
 # Orientación de paneles
 
+Para trabajar con Claude Code en este repo: [CLAUDE.md](CLAUDE.md) y las skills de [.claude/skills/](.claude/skills/).
+
 Página para orientar un panel solar con el celular:
 
 - toma la ubicación por GPS (o a mano);
